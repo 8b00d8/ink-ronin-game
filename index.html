@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ink Ronin</title>
+<meta name="description" content="A fast samurai action game. Mark heads, slow time and strike.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ink Ronin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17101f">
+<style>
+@font-face{font-family:"Potta One";src:url(fonts/potta.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yuji Boku";src:url(fonts/yuji.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(fonts/zen500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(fonts/zen700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--ink:#17101f;--red:#dc2a3e;--brush:"Potta One","Hiragino Maru Gothic ProN",system-ui,sans-serif;--kanji:"Yuji Boku","Hiragino Mincho ProN",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100vh}html,body{margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#8fbf6b;color:var(--ink);font:500 16px/1.4 "Zen Kaku Gothic New",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{position:fixed;top:0;right:0;display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0}
+#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header button{width:44px;height:44px;border-radius:50%;background:#fff8ea;border:3px solid var(--ink);display:grid;place-items:center;padding:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.off .wave{display:none}#mute:not(.off) .x{display:none}
+#tip{position:fixed;left:16px;right:16px;top:27%;text-align:center;pointer-events:none;font:400 19px/1.25 var(--brush);transition:opacity .2s;opacity:0}
+#tip b{font-weight:400;background:var(--ink);color:#fff;padding:9px 18px;border-radius:8px;display:inline-block;max-width:340px;text-wrap:balance}
+section{position:fixed;inset:0;touch-action:none}
+h1{font:400 clamp(50px,16vw,84px)/.95 var(--brush);margin:0;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
+h2{font:400 30px/1.1 var(--brush);margin:0 0 6px;text-wrap:balance}
+p{margin:0;text-wrap:balance}
+.big{background:var(--red);color:#fff;font:400 23px/1 var(--brush);padding:16px 10px;width:100%;border-radius:10px;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.big.alt{background:#fff8ea;color:var(--ink);font-size:18px;padding:13px 10px}.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.big:disabled{background:#8c8494;color:#fff}
+#menu{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:calc(62px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom)*.7);text-align:center}
+#stage{align-self:stretch;width:min(100%,420px);display:flex;align-items:center;justify-content:space-between}
+#stage button{width:54px;height:54px;border-radius:50%;background:#fff8ea;border:3px solid var(--ink);display:grid;place-items:center}
+#shop{background:#fff8ea;border:3px solid var(--ink);border-radius:16px;padding:14px 16px 20px;width:min(100%,360px);display:grid;gap:10px}
+#shop h2{margin:0;font-size:24px}#shop p{font-size:15px}
+#purse{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));background:var(--ink);color:#ffd65a;font:400 18px/1 var(--brush);padding:10px 16px;border-radius:99px}
+#install{background:#17101f;color:#fff;border-radius:10px;padding:9px 12px;font-size:15px}
+#install svg{width:17px;height:17px;vertical-align:-3px}
+#pick,#end{display:grid;place-items:center;align-content:center;padding:14px;background:#17101fa8}
+.card{background:#fff8ea;border:3px solid var(--ink);border-radius:16px;padding:20px 18px 22px;width:min(100%,380px);text-align:center;display:grid;gap:12px}
+#cards{display:grid;gap:10px}
+#cards button{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 10px 0 0;min-height:80px;overflow:hidden}
+#cards i{font:400 40px/1 var(--kanji);background:var(--ink);color:#fff;align-self:stretch;display:grid;place-items:center}
+#cards strong{display:block;font:400 19px/1.15 var(--brush)}#cards span{font-size:15px;line-height:1.25;display:block}
+#cards button:active i{background:var(--red)}
+#stats{display:flex;justify-content:center;gap:24px;font-size:14px;font-weight:700}#stats b{display:block;font:400 27px/1.1 var(--brush)}
+@media(orientation:landscape) and (max-height:560px){
+ #menu{grid-template:auto 1fr/1fr minmax(0,340px);gap:8px 20px;padding:14px calc(max(16px,3vw) + env(safe-area-inset-right)) 14px calc(max(16px,3vw) + env(safe-area-inset-left));align-items:center}
+ h1{font-size:44px;grid-column:2;grid-row:1;margin-right:0;white-space:nowrap;-webkit-text-stroke-width:8px;justify-self:start}
+ #stage{grid-column:1;grid-row:1/3;justify-self:center}#shop{grid-column:2;grid-row:2;padding:10px 14px 16px;gap:8px;align-self:start}
+ #shop h2{font-size:21px}.big{font-size:20px;padding:12px 8px}.big.alt{font-size:16px;padding:10px 8px}
+ #pick .card{width:min(100%,780px);padding:14px}#cards{grid-template-columns:repeat(3,minmax(0,1fr))}#cards button{grid-template:52px auto/1fr;gap:6px;padding:0 0 8px;text-align:center;align-content:start;min-height:150px}#cards i{font-size:32px}#cards div{padding:0 8px}#cards strong{font-size:17px}
+ #end .card{gap:8px;padding:14px 18px 18px}#tip{top:23%}}
+</style></head><body>
+<canvas id="c" aria-label="Game area"></canvas>
+<header><button id="mute" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></header>
+<div id="safe"></div><div id="tip" role="status"></div>
+<section id="menu"><h1>Ink Ronin</h1><div id="stage"><button id="prev" aria-label="Previous skin"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Next skin"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id="shop"><div><h2 id="sname"></h2><p id="stext"></p></div><button class="big" id="go">Fight</button><button class="big alt" id="cont" hidden></button><p id="best"></p><p id="install" hidden>Install: tap Share <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> then Add to Home Screen</p></div><div id="purse"></div></section>
+<section id="pick" hidden><div class="card"><h2 id="ptitle"></h2><div id="cards"></div></div></section>
+<section id="end" hidden><div class="card"><h2 id="etitle"></h2><p id="etext"></p><div id="stats"></div><button class="big" id="again"></button><button class="big alt" id="quit">Menu and skins</button></div></section>
+<script src="art.js"></script><script src="game.js"></script>
+</body></html>
