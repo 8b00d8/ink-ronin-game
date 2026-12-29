@@ -1,6 +1,6 @@
 // The page comes from the network when it can. Everything else is kept with the version it belongs to.
 // For a new version: put the scripts in a new folder (4/, 5/ ...), point index.html and FILES at it, and raise NAME.
-const NAME='ink-ronin-4',FILES=['./', 'index.html', '4/art.js', '4/game.js', '4/render3d.js', '4/three.module.min.js', 'manifest.webmanifest', 'fonts/potta.woff2', 'fonts/yuji.woff2', 'fonts/zen500.woff2', 'fonts/zen700.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const NAME='ink-ronin-5',FILES=['./', 'index.html', '5/art.js', '5/game.js', '5/render3d.js', '5/three.module.min.js', 'manifest.webmanifest', 'fonts/potta.woff2', 'fonts/yuji.woff2', 'fonts/zen500.woff2', 'fonts/zen700.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('ink-ronin-')&&n!==NAME).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
